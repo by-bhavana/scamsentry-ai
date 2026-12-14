@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScamSentry AI</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F8F5EF"><link rel="icon" href="icons/icon-192.png">
+<meta name="claude:search" content="Stage 1 interface prototype of ScamSentry AI, a scam-prevention product. A landing page and a dashboard where you paste a message or link and get a rule-based risk assessment with reasons and next steps. Dark navy design with teal, amber and red risk states. Scan history is kept only in the browser and can be deleted.">
+<style>
+:root{color-scheme:light;--bg:#F8F5EF;--surf:#fff;--ink:#49443F;--mute:#6A635B;--line:#E9E2D6;--navy:#49443F;--safe:#4E7D5B;--warn:#C98A12;--bad:#C8472F;--crit:#9B2B49;--acc:#5E8A68;--lav:#EFE8F7;--soft:#EEF3EE;--pri1:#B9CDBB;--pri2:#9DBBA0;--redbg:#F8DDE2;--shadow:0 10px 30px rgba(73,68,63,.09);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--navy);color:#fff;z-index:5}
+.bar{max-width:1040px;margin:auto;display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px;color:#fff;text-decoration:none}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{color:#c9d6ec;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px}
+nav a.on,nav a:hover{background:#16305a;color:#fff}
+main{max-width:1040px;margin:auto;padding:28px 20px 60px}
+.hero{background:var(--navy);color:#fff;border-radius:16px;padding:44px 32px;margin-bottom:24px}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0 0 12px}
+.hero p{color:#b9c8e2;max-width:620px;margin:0 0 22px}
+.btn{background:var(--acc);color:#04201f;border:0;padding:12px 20px;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--mute);font-size:15px}
+textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+label{font-weight:600;display:block;margin-bottom:8px}
+.muted{color:var(--mute);font-size:14px}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700;font-size:14px;color:#fff}
+.Low{background:var(--safe)}.Medium{background:var(--warn)}.High{background:var(--bad)}.Critical{background:var(--crit)}
+.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;background:var(--acc)}
+ul{padding-left:20px;margin:8px 0}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.sos{border-left:5px solid var(--bad)}
+h2{margin:28px 0 12px}
+.buddy{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px;border-radius:14px;margin-bottom:14px;border:3px solid var(--line)}.buddy.danger{border-color:var(--bad)}.buddy.caution{border-color:var(--warn)}.buddy.ok{border-color:var(--safe)}.bimg{flex:none;height:clamp(130px,38vw,200px);width:auto;max-width:none;object-fit:contain}.buddy>div{flex:1 1 220px;min-width:0}.bubble{font-size:22px;font-weight:600;margin:0 0 10px}#hear{font-size:20px;padding:16px 24px}#bset label{display:flex;align-items:center;gap:10px;font-size:18px;margin:12px 0}#bset input[type=checkbox],#bset input[type=radio]{width:26px;height:26px}#bset select{font-size:18px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}@media(prefers-reduced-motion:no-preference){.buddy.danger .bsvg{animation:pl 1s ease-in-out infinite}}@keyframes pl{50%{transform:scale(1.05)}}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ex .btn{font-size:16px;padding:10px 14px}.mean{font-size:22px;font-weight:700;margin:8px 0}.plain{display:block;color:var(--mute);font-size:16px}li{margin-bottom:8px}.btn{min-height:48px}select.k{font-size:18px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px;max-width:100%}.ex q{font-style:italic}.sos a.btn{margin-top:10px}
+@media(max-width:640px){nav{flex-wrap:wrap;width:100%;margin-left:0}nav a{padding:8px 10px;font-size:16px}}.big{font-size:20px;padding:16px 22px}.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;font-size:20px;font-weight:700;padding:18px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;margin-bottom:12px}.opt small{display:block;font-weight:400;color:var(--mute);font-size:16px}.opt span.ic{font-size:30px}.opt:focus-visible{outline:3px solid var(--acc)}#pv{max-width:100%;max-height:300px;border-radius:10px;border:1px solid var(--line)}dialog{border:0;border-radius:16px;max-width:520px;width:calc(100% - 32px);padding:22px;background:var(--surf);color:var(--ink)}dialog::backdrop{background:#000a}dialog ul{font-size:20px}.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:6px}.t-ok{background:var(--safe);color:#04201f}.t-no{background:var(--line);color:var(--ink)}
+
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans","Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Tamil",sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(1100px 480px at 88% -8%,var(--lav),transparent 62%),var(--bg);background-attachment:fixed}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.2}h1{font-size:clamp(28px,4.4vw,40px);font-weight:800}h2{font-size:24px;font-weight:750}
+header{background:linear-gradient(90deg,#0e1a3f,#1c2872);box-shadow:0 2px 18px rgba(10,20,60,.28)}
+.logo{font-size:21px;font-weight:800;letter-spacing:-.01em}.logo .ai{color:#b9b4ff}
+#mainnav{margin-left:auto;display:flex;gap:6px}#mainnav .short{display:none}
+#mainnav a{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 15px;font-weight:600;color:#cfd7f5;transition:background .2s,color .2s,transform .15s}
+#mainnav a:hover{background:rgba(255,255,255,.1);color:#fff;transform:translateY(-1px)}#mainnav a.on{background:rgba(255,255,255,.18);color:#fff}
+.ic{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card{border-radius:20px;box-shadow:var(--shadow)}
+.btn{background:linear-gradient(135deg,var(--pri1),var(--pri2));color:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(74,91,216,.28);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,box-shadow .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(74,91,216,.34)}.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--surf);color:var(--ink);box-shadow:none;border:1.5px solid var(--line)}.btn.ghost:hover{border-color:var(--acc)}
+textarea,select.k{border-radius:14px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink)}textarea:focus{border-color:var(--acc);outline:3px solid var(--lav)}
+.meter i{background:linear-gradient(90deg,var(--pri1),var(--pri2))}.badge{font-size:15px;padding:5px 14px}
+.hero2{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:center;background:linear-gradient(135deg,#0e1a3f 0%,#26338f 58%,#5f50c9 100%);color:#fff;border-radius:28px;padding:44px 40px;margin-bottom:28px;box-shadow:0 22px 50px rgba(30,40,120,.25)}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.13);padding:6px 14px;border-radius:99px;font-size:14px;font-weight:650;margin-bottom:14px}.kicker .ic{width:18px;height:18px}
+.hero2 h1{color:#fff;font-size:clamp(30px,5vw,48px);margin:0 0 14px;font-weight:800}.hero2 p{color:#d3d9ff;font-size:19px;max-width:560px;margin:0 0 24px}
+.hero2 .btn.light{background:#fff;color:#1c2766;box-shadow:0 8px 22px rgba(0,0,0,.2)}.hero2 .btn.line{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55);box-shadow:none}.hero2 .btn.line:hover{background:rgba(255,255,255,.12)}
+.hslot{position:relative;min-height:300px}.hslot::before{content:"";position:absolute;left:50%;top:58%;width:230px;height:230px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.25),rgba(255,255,255,0) 70%)}
+.steps .card{position:relative;padding-top:26px}.num{position:absolute;top:-16px;left:20px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--pri1),var(--pri2));box-shadow:0 6px 14px rgba(74,91,216,.35)}
+.steps{margin-top:26px}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));margin:18px 0 26px}
+.tile{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:20px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--shadow);text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s,border-color .2s}
+.tile:hover{transform:translateY(-3px);border-color:var(--acc)}.tile b{font-size:18px}.tile small{color:var(--mute);font-size:15px;line-height:1.35}
+.tic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--lav);color:var(--pri1)}.tile.red .tic{background:var(--redbg);color:var(--bad)}
+.opt{border-radius:18px;box-shadow:var(--shadow);transition:transform .15s,border-color .2s}.opt:hover{transform:translateY(-2px);border-color:var(--acc)}
+section.vin{animation:rise .35s ease both}#out:not([hidden]){animation:rise .4s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes fadein{from{opacity:0}}@keyframes bob{50%{transform:translateY(-9px)}}
+@keyframes hop{30%{transform:translateY(-16px) scale(1.05)}60%{transform:translateY(0) scale(.98)}}@keyframes pulse{50%{filter:drop-shadow(0 0 20px rgba(214,56,43,.95))}}
+#dock{position:fixed;left:0;top:0;z-index:40;pointer-events:none;will-change:transform;transition:opacity .25s}#dock.scr{opacity:.35}
+#dock .dbody{position:relative;width:100%;height:100%}#dock.hop .dbody{animation:hop .55s ease}
+.dbtn{pointer-events:auto;position:absolute;inset:0;background:none;border:0;padding:0;cursor:pointer;border-radius:24px;-webkit-tap-highlight-color:transparent}.dbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dfloat{display:block;width:100%;height:100%;animation:bob 4.4s ease-in-out infinite}
+.dhead{display:block;width:100%;height:100%;transform-origin:50% 85%;transform:rotate(var(--rot,0deg)) translate(var(--lx,0px),var(--ly,0px));transition:transform .18s ease-out}
+.dhead img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 14px rgba(15,25,80,.3))}
+#dock[data-st=danger] .dhead img{filter:drop-shadow(0 0 12px rgba(214,56,43,.85));animation:pulse 1.1s infinite}#dock[data-st=caution] .dhead img{filter:drop-shadow(0 0 12px rgba(224,165,38,.8))}#dock[data-st=ok] .dhead img{filter:drop-shadow(0 0 12px rgba(18,163,156,.7))}
+#dock.scr .dbtn,#dock.scr .dctl{pointer-events:none}
+.dctl{pointer-events:auto;position:absolute;top:-8px;right:-10px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);box-shadow:var(--shadow);font-size:22px;line-height:1;padding:0;cursor:pointer}
+.bub{position:absolute;bottom:calc(100% + 10px);width:max-content;max-width:min(240px,calc(100vw - 32px));background:var(--surf);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:10px 14px;font-size:16px;line-height:1.4;box-shadow:var(--shadow);pointer-events:none;animation:fadein .3s both}
+#dock[data-m=R] .bub{right:0}#dock[data-m=L] .bub{left:0}#dock[data-m=S] .bub{left:50%;transform:translateX(-50%)}
+.dchip{position:fixed;z-index:40;width:54px;height:54px;border-radius:50%;border:3px solid var(--pri2);background:var(--surf);padding:0;overflow:hidden;box-shadow:var(--shadow);cursor:pointer}.dchip img{width:100%;height:100%;object-fit:cover;object-position:50% 16%}
+html.calm .dfloat,html.calm #dock .dhead img{animation:none}html.calm #dock .dhead{transition:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-width:820px){header .bar{padding:10px 16px}
+#mainnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:0;width:auto;background:var(--surf);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(20,30,90,.14);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+#mainnav a{flex-direction:column;gap:2px;font-size:13px;padding:8px 2px;border-radius:14px;color:var(--mute);justify-content:center;text-align:center}#mainnav a:hover{background:var(--lav);color:var(--pri1);transform:none}#mainnav a.on{background:var(--lav);color:var(--pri1)}
+#mainnav .full{display:none}#mainnav .short{display:inline}main{padding-bottom:calc(230px + env(safe-area-inset-bottom,0px))}.hero2{grid-template-columns:1fr;padding:28px 22px}.hslot{min-height:270px}.hero2 p{font-size:18px}}
+
+body{background:radial-gradient(620px 420px at 100% 0,rgba(216,201,234,.5),transparent 70%),radial-gradient(520px 380px at 0 28%,rgba(243,200,183,.4),transparent 70%),radial-gradient(520px 420px at 100% 92%,rgba(185,205,187,.5),transparent 70%),#F8F5EF;background-attachment:fixed;color:var(--ink)}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;font-weight:700;letter-spacing:-.01em}h1{font-weight:700}h2{font-size:26px}.tile b,.card h3{font-size:19px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header{background:#FFFDF9;border-bottom:1px solid var(--line);box-shadow:0 4px 20px rgba(73,68,63,.06)}
+.logo{color:var(--ink)}.logo .ai{color:#7D62AA}
+#mainnav a{color:var(--mute)}#mainnav a:hover{background:#EFE8F7;color:var(--ink)}#mainnav a.on{background:#DCE8DD;color:var(--ink)}
+.card{background:#fff;border:1px solid #EDE6DA;border-radius:24px;box-shadow:var(--shadow)}
+.grid>.card{border-top:5px solid var(--c,#B9CDBB)}.grid>.card:nth-child(4n+2){--c:#F3C8B7}.grid>.card:nth-child(4n+3){--c:#D8C9EA}.grid>.card:nth-child(4n+4){--c:#E9BFC7}
+.btn{background:linear-gradient(135deg,#B9CDBB,#9DBBA0);color:#34302C;border:1px solid #8FAE93;box-shadow:0 6px 16px rgba(94,138,104,.25);font-weight:700}
+.btn:hover{box-shadow:0 10px 22px rgba(94,138,104,.32)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid #E2D9CA;box-shadow:none}.btn.ghost:hover{border-color:#9DBBA0;background:#F4F8F4}
+.btn.peach{background:linear-gradient(135deg,#F8DACD,#F3C8B7);border:1px solid #E8B29F;box-shadow:0 6px 16px rgba(200,130,100,.22)}
+.btn.danger{background:#C8472F;color:#fff;border:1px solid #A93A25;box-shadow:0 6px 16px rgba(200,71,47,.3)}
+.lnk{display:inline-block;margin-top:6px;color:#3F6B4B;font-weight:700;text-decoration:none;padding:8px 0}.lnk:hover{text-decoration:underline}
+.btn:focus-visible,textarea:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,.opt:focus-visible{outline:3px solid #5E8A68;outline-offset:2px}
+textarea,select.k{background:#fff;border:1.5px solid #DCD3C4;border-radius:18px;color:var(--ink)}textarea:focus{border-color:#5E8A68;outline:3px solid rgba(185,205,187,.6)}
+#inp{min-height:190px;font-size:18px;padding:16px}
+.meter{background:#EDE6DA}.meter i{background:linear-gradient(90deg,#B9CDBB,#F3C8B7,#E9BFC7)}
+.badge{font-weight:800}.Low{background:#4E7D5B;color:#fff}.Medium{background:#F2B84B;color:#3B2F10}.High{background:#C8472F;color:#fff}.Critical{background:#9B2B49;color:#fff}
+.lv-Low{background:#F0F6F0!important;border-color:#B9CDBB!important;border-left:6px solid #4E7D5B!important}.lv-Medium{background:#FFF7E4!important;border-color:#F2D58F!important;border-left:6px solid #E0A62B!important}.lv-High{background:#FDEEE9!important;border-color:#EBB1A3!important;border-left:6px solid #C8472F!important}.lv-Critical{background:#FBEAF0!important;border-color:#DDA2B5!important;border-left:6px solid #9B2B49!important}
+.mean{font-family:Georgia,serif;font-size:23px}
+.buddy{background:#fff}.buddy.ok{border-color:#9DBBA0}.buddy.caution{border-color:#E7B45C}.buddy.danger{border-color:#D9705A}
+.hero2{background:linear-gradient(135deg,#FFFFFF 0%,#FBF3EC 55%,#F3EAF6 100%);color:var(--ink);border:1px solid #EDE6DA;box-shadow:0 22px 50px rgba(73,68,63,.1);position:relative;overflow:hidden;padding:40px}
+.hero2::before{content:"";position:absolute;right:-70px;top:-80px;width:280px;height:280px;border-radius:50%;background:#D8C9EA;opacity:.55}.hero2::after{content:"";position:absolute;left:-60px;bottom:-90px;width:230px;height:230px;border-radius:50%;background:#B9CDBB;opacity:.5}
+.hero2>*{position:relative;z-index:1}.hero2 h1{color:var(--ink);font-size:clamp(32px,5vw,50px);line-height:1.1}.hero2 p{color:#5C554E}
+.kicker{background:#F6DDE2;color:#5A3A44}
+.qcheck{background:rgba(255,255,255,.85);border:1px solid #EDE6DA;border-radius:22px;padding:14px;box-shadow:var(--shadow)}.qcheck textarea{min-height:92px;font-size:17px;padding:12px;margin-bottom:6px}
+.hslot{min-height:290px}.hslot::before{width:250px;height:250px;background:radial-gradient(circle,rgba(243,200,183,.75),rgba(216,201,234,.45) 55%,rgba(216,201,234,0) 72%)}
+.num{color:#34302C;background:#B9CDBB;box-shadow:0 6px 14px rgba(94,138,104,.25)}.steps .card:nth-child(2) .num{background:#F3C8B7}.steps .card:nth-child(3) .num{background:#D8C9EA}
+.tile{background:#fff;border:1px solid #EDE6DA;border-radius:22px;color:var(--ink)}.tile:hover{border-color:#9DBBA0}
+.tile .tic{background:#DCE8DD;color:#4E7D5B}.tile:nth-child(2) .tic{background:#FBE3D9;color:#B5603F}.tile:nth-child(3) .tic{background:#E9E0F4;color:#6E55A0}.tile.red .tic{background:#F8DDE2;color:#B23A58}.tile:nth-child(5) .tic{background:#EFE8F7;color:#6E55A0}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:6px 0 14px}
+.kind{font:inherit;font-size:17px;font-weight:650;padding:14px 10px;border-radius:18px;border:2px solid #E9E2D6;background:#fff;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:72px;transition:transform .15s,border-color .2s,background .2s}.kind span{font-size:24px;line-height:1}
+.kind:hover{transform:translateY(-2px);border-color:#9DBBA0}.kind[aria-checked=true]{background:#DCE8DD;border-color:#5E8A68}
+#exs .btn{background:#FBE9E1;border:1px solid #F3C8B7;color:var(--ink);box-shadow:none;font-weight:650}#exs .btn:nth-child(2){background:#EFE8F7;border-color:#D8C9EA}#exs .btn:nth-child(3){background:#F8E3E7;border-color:#E9BFC7}#exs .btn:nth-child(4){background:#E8F0E8;border-color:#B9CDBB}
+.opt{background:#fff;border:1.5px solid #EDE6DA;color:var(--ink)}.opt:hover{border-color:#9DBBA0}
+.sos{border-left:6px solid #C8472F}.tag{font-weight:800}.t-ok{background:#CFE0D1;color:#2F4A36}.t-no{background:#EFE9DD;color:var(--ink)}
+dialog{background:#fff;color:var(--ink);border-radius:26px}dialog::backdrop{background:rgba(73,68,63,.45)}
+.bub{background:#fff;border:1.5px solid #E2D9CA;color:var(--ink);box-shadow:0 8px 22px rgba(73,68,63,.14)}
+#dock .dbody::before{content:"";position:absolute;left:-14%;right:-14%;top:10%;bottom:-2%;border-radius:50%;background:radial-gradient(circle,rgba(216,201,234,.7),rgba(243,200,183,.35) 55%,rgba(243,200,183,0) 72%);pointer-events:none;z-index:-1}
+.dhead img{filter:drop-shadow(0 10px 12px rgba(73,68,63,.22))}
+#dock[data-st=danger] .dhead img{filter:drop-shadow(0 0 12px rgba(200,71,47,.85))}#dock[data-st=caution] .dhead img{filter:drop-shadow(0 0 12px rgba(231,180,92,.95))}#dock[data-st=ok] .dhead img{filter:drop-shadow(0 0 12px rgba(94,138,104,.8))}
+@keyframes pulse{50%{filter:drop-shadow(0 0 20px rgba(200,71,47,.95))}}
+.dctl{background:#fff;border:1.5px solid #E2D9CA;color:var(--ink)}.dchip{border:3px solid #B9CDBB;background:#fff}
+@media(max-width:820px){#mainnav{background:#FFFDF9;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(73,68,63,.1)}#mainnav a{color:var(--mute)}#mainnav a.on,#mainnav a:hover{background:#DCE8DD;color:var(--ink)}.hero2{padding:26px 20px}.hero2::before{width:200px;height:200px}.hslot{min-height:270px}.kinds{grid-template-columns:repeat(3,1fr)}.kind{font-size:16px;padding:12px 6px}}
+@keyframes bobs{50%{transform:translateY(-3px)}}#dock[data-m=H] .dfloat{animation-name:bobs}#dock[data-m=H] .bub{bottom:auto;top:calc(100% + 10px);right:0}#dock[data-m=H] .dctl{top:50%;right:calc(100% + 8px);margin-top:-20px}
+@media(max-width:820px){header .bar{min-height:78px}main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+html.calm #dock .dfloat,html.calm #dock .dhead img{animation:none!important}
+.hero2{grid-template-areas:"intro slot" "check slot"}.hintro{grid-area:intro}.hslot{grid-area:slot}.qwrap{grid-area:check}.hintro p{margin-bottom:6px}
+.opt span.oic{font-size:30px;width:44px;flex:none;text-align:center;line-height:1}
+#dock[data-m=H] .dhead img{animation:none!important;filter:drop-shadow(0 0 4px rgba(73,68,63,.25))}#dock[data-m=H][data-st=danger] .dhead img{filter:drop-shadow(0 0 5px rgba(200,71,47,.95))}#dock[data-m=H][data-st=caution] .dhead img{filter:drop-shadow(0 0 5px rgba(231,180,92,1))}#dock[data-m=H][data-st=ok] .dhead img{filter:drop-shadow(0 0 5px rgba(94,138,104,.9))}
+@media(max-width:820px){.hero2{grid-template-areas:"intro" "slot" "check";gap:6px}.hslot{min-height:205px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+</defs></svg>
+<header><div class="bar">
+<a class="logo" href="#home" aria-label="ScamSentry AI home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 13 12 15 7-2 12-7.5 12-15V7z" fill="#9b8cff"/><path d="M10 16.5l4 4 8-9" stroke="#0e1a3f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>ScamSentry <span class="ai">AI</span></a>
+<nav id="mainnav" aria-label="Main">
+<a href="#home" id="n-home"><svg class="ic"><use href="#i-home"/></svg><span class="full">Home</span><span class="short">Home</span></a>
+<a href="#share" id="n-share"><svg class="ic"><use href="#i-share"/></svg><span class="full">Share</span><span class="short">Share</span></a>
+<a href="#dashboard" id="n-dashboard"><svg class="ic"><use href="#i-search"/></svg><span class="full">Dashboard</span><span class="short">Check</span></a>
+<a href="#learn" id="n-learn"><svg class="ic"><use href="#i-book"/></svg><span class="full">Learn</span><span class="short">Learn</span></a>
+<a href="#emergency" id="n-emergency"><svg class="ic"><use href="#i-phone"/></svg><span class="full">Emergency help</span><span class="short">Help</span></a>
+</nav></div></header>
+<main id="main">
+<section id="v-home">
+<span id="hb" hidden></span>
+<div class="hero2"><div class="hintro">
+<span class="kicker"><svg class="ic"><use href="#i-shield"/></svg>ScamSentry AI · Digital safety, made simple</span>
+<h1>Think Before You Click.<br>Verify Before You Trust.</h1>
+<p>Paste a suspicious message and I will help you spot the warning signs before you click, pay or share anything. Results are guidance, never proof.</p></div>
+<div class="hslot" id="hslot" aria-hidden="true"></div>
+<div class="qwrap"><div class="qcheck"><label for="qin" class="sr">Paste a suspicious message</label><textarea id="qin" placeholder="Paste a suspicious message here…"></textarea><div class="ex"><button class="btn big" id="qgo">Check message</button><a class="btn big peach" href="#share">Share a suspicious message</a></div><a class="lnk" href="#dashboard" id="start">Open the full checker with examples →</a></div></div></div>
+<h2>How ScamSentry protects you</h2>
+<div class="grid steps">
+<div class="card"><span class="num">1</span><h3>Paste or share</h3><p>Copy the suspicious message or choose a screenshot. You decide what to send.</p></div>
+<div class="card"><span class="num">2</span><h3>See the warning signs</h3><p>I list the exact phrases and explain each one in simple words.</p></div>
+<div class="card"><span class="num">3</span><h3>Act safely</h3><p>Follow clear steps, and hear them read aloud in your language.</p></div>
+</div>
+<h2>Our promises</h2>
+<div class="grid">
+<div class="card"><h3>Explains, not just scores</h3><p>Every result lists the exact phrases and reasons behind it.</p></div>
+<div class="card"><h3>Honest about limits</h3><p>A low result never means guaranteed safe. Verify through official channels.</p></div>
+<div class="card"><h3>Private by design</h3><p>This prototype analyses text in your browser. Nothing is sent anywhere.</p></div>
+</div>
+<p class="muted">Works now: message check (SMS, WhatsApp, email, job offers), Buddy with spoken results in 5 languages (where your device has the voice), scam awareness, emergency help and private local history. Not built yet: link, QR, screenshot and call checks, accounts, family and admin tools. Detection uses fixed keyword rules, not a trained AI model.</p>
+</section>
+
+<section id="v-dashboard" hidden>
+<h1 style="margin-top:0">Check Before You Trust</h1>
+<p class="muted" style="font-size:17px">Choose what you need. Everything is checked on this device.</p>
+<div class="tiles">
+<a class="tile" href="#dashboard" id="t-check"><span class="tic"><svg class="ic"><use href="#i-search"/></svg></span><b>Check a message</b><small>Paste text and see the warning signs.</small></a>
+<a class="tile" href="#share"><span class="tic"><svg class="ic"><use href="#i-share"/></svg></span><b>Share a suspicious message</b><small>Send me a message or screenshot you choose.</small></a>
+<a class="tile" href="#learn"><span class="tic"><svg class="ic"><use href="#i-book"/></svg></span><b>Learn about scams</b><small>Common tricks, in simple words.</small></a>
+<a class="tile red" href="#emergency"><span class="tic"><svg class="ic"><use href="#i-phone"/></svg></span><b>Emergency help</b><small>Call 1930 and what to do now.</small></a>
+<a class="tile" href="#dashboard" id="t-hist"><span class="tic"><svg class="ic"><use href="#i-clock"/></svg></span><b>Scan history</b><small id="hcount">Nothing saved yet.</small></a>
+</div>
+<div class="card" id="chkcard"><label for="inp">Paste an SMS, WhatsApp, email or call transcript</label>
+<label id="klab">What is it?</label><div class="kinds" id="kinds" role="radiogroup" aria-labelledby="klab"></div><select class="k" id="kind" hidden><option>SMS</option><option>WhatsApp</option><option>Email</option><option>Job offer</option><option>Shared message</option><option>Other</option></select>
+<textarea id="inp" placeholder="Paste the message here. Do not include your own OTPs, PINs or passwords."></textarea>
+<p class="muted">Never share OTPs, UPI PINs or passwords with anyone, including this tool. Your text is checked on this device only. Links are never opened.</p><b>Try an example:</b><div class="ex" id="exs"></div>
+<button class="btn" id="go">Check message</button> <button class="btn ghost" id="clr">Clear</button></div>
+<details class="card" style="margin-top:16px"><summary style="font-size:18px;font-weight:600;cursor:pointer">Buddy settings</summary><div id="bset"></div></details>
+<div id="out" class="card" style="margin-top:16px" hidden aria-live="polite"></div>
+<h2 id="hist-h">Scan history</h2>
+<div class="card" id="hist"></div>
+<p class="muted">History is stored only in this browser. <button class="btn ghost" id="del">Delete history</button></p>
+</section>
+
+<section id="v-emergency" hidden>
+<h1 style="margin-top:0">Emergency help (India)</h1>
+<div class="card sos"><h3>Lost money to fraud?</h3><p>Contact your bank or payment provider immediately, then call the cybercrime helpline <b>1930</b> and report at <a href="https://cybercrime.gov.in/" rel="noopener noreferrer">cybercrime.gov.in</a>. Reporting does not guarantee recovery of money.</p><a class="btn danger" href="tel:1930">Call 1930</a> <a class="btn ghost" href="https://cybercrime.gov.in/" rel="noopener noreferrer">Open cybercrime.gov.in</a></div>
+<h2>If you already lost money</h2><div class="card"><ol><li><b>Call your bank or payment app now,</b> using the number on your card or in its official app. Ask them to block the payment or account. Faster is better.</li><li><b>Call 1930,</b> India's cybercrime helpline.</li><li><b>Report online</b> at cybercrime.gov.in. Keep screenshots, phone numbers, account details and transaction IDs.</li><li>Do not send more money, even to someone who promises to get your money back.</li><li>Tell a family member. You are not alone, and this can happen to anyone.</li></ol><p class="muted">Reporting does not guarantee that money will be recovered. ScamSentry is not an official service and cannot recover money.</p></div>
+<h2>If you shared an OTP, PIN or password</h2>
+<div class="card"><ul><li>Call your bank through the number on your card or official app.</li><li>Change the password for that account and any account that reuses it.</li><li>Do not click further links from the sender.</li></ul></div>
+
+</section>
+<section id="v-share" hidden>
+<h1 style="margin-top:0">Share a suspicious message</h1>
+<div class="buddy ok" id="sbuddy"></div>
+<button class="opt" id="opt-paste"><span class="oic">✍️</span><span>Paste the message<small>Copy the words, then paste them here.</small></span></button>
+<button class="opt" id="opt-pic"><span class="oic">📷</span><span>Choose a screenshot<small>Pick one picture from your phone or computer.</small></span></button>
+<button class="opt" id="opt-app"><span class="oic">📲</span><span>Share from another app<small>Select text or a picture in another app, then tap Share.</small></span></button>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="card" id="appinfo" hidden><p id="appstat"></p><button class="btn ghost" id="appclose">Close</button></div>
+<div class="card" id="rcv" hidden aria-live="polite">
+<p class="muted" id="rnote" hidden>You shared this from another app. Nothing has been checked yet.</p>
+<div id="picbox" hidden><img id="pv" alt="The picture you chose"><div class="ex"><button class="btn" id="ocr">🔍 Read the words</button><button class="btn ghost" id="rmpic">Remove picture</button></div><p class="muted" id="ocrmsg" aria-live="polite"></p></div>
+<label for="rtext">Words to check (you can fix mistakes)</label>
+<textarea id="rtext" placeholder="The message words appear here."></textarea>
+<div class="ex"><button class="btn big" id="chk">Check this message</button><button class="btn ghost big" id="notnow">Not now</button></div>
+</div>
+<h2>Your privacy</h2>
+<div class="card"><button class="btn" id="plisten">🔊 Listen</button> <button class="btn ghost" id="preview">Show privacy promise</button>
+<ul><li>Nothing is read unless you choose it.</li><li>Pictures and words are checked on this device. They are not sent to any server.</li><li>I never ask for your contacts, OTPs, PINs or passwords.</li><li>Optional things stay optional. You can say Not now.</li></ul>
+<button class="btn ghost" id="wipe">Delete my history and any picture</button> <p class="muted" id="wmsg" aria-live="polite"></p></div>
+<h2>What works today</h2>
+<div class="card"><p><span class="tag t-ok">WORKS</span>Paste text and check it</p><p><span class="tag t-ok">WORKS</span>Choose a screenshot and view it on this device</p><p><span class="tag t-no">SETUP</span>Reading words from a screenshot (needs the free local reader added, see README)</p><p><span class="tag t-no">SETUP</span>Android Share menu (needs the installed web app on HTTPS hosting)</p><p><span class="tag t-no">NOT BUILT</span>Automatic checking of WhatsApp, SMS or calls. This would need a native Android app and your explicit permission. ScamSentry does not do this.</p></div>
+</section>
+<section id="v-learn" hidden>
+<h1 style="margin-top:0">Common scams, in simple words</h1>
+<p class="muted">Scammers try to make you scared, greedy or rushed. When that happens: stop, breathe, and check with someone you trust.</p>
+<div class="grid">
+<div class="card"><h3>OTP fraud</h3><p>“I am from your bank. Tell me the code we just sent.” That code lets them take your money.</p><p><b>Tip:</b> Never tell an OTP to anyone. Banks never ask for it.</p></div>
+<div class="card"><h3>UPI fraud</h3><p>“Enter your UPI PIN to receive money.” You only enter a PIN to send money, never to receive it.</p><p><b>Tip:</b> If a screen asks for your PIN, you are paying, not receiving.</p></div>
+<div class="card"><h3>Fake job offers</h3><p>“Earn 5000 a day from home. Pay 500 registration first.” Real jobs do not ask you to pay to start.</p><p><b>Tip:</b> Check the company on its official website. Never pay to get a job.</p></div>
+<div class="card"><h3>Lottery and prize scams</h3><p>“You won 25 lakh! Pay a small fee to claim.” You cannot win something you never entered.</p><p><b>Tip:</b> Ignore it. A real prize never needs a fee.</p></div>
+<div class="card"><h3>Phishing links</h3><p>“Your account is blocked. Click here to fix.” The link leads to a fake page that steals your details.</p><p><b>Tip:</b> Do not tap links in messages. Open your bank's own app instead.</p></div>
+<div class="card"><h3>Impersonation</h3><p>“This is the police. You will be arrested unless you pay now.” Someone pretends to be an officer, bank staff or a relative.</p><p><b>Tip:</b> Hang up. Call the real office on a number you find yourself.</p></div>
+</div>
+<p><a class="btn" href="#dashboard">Check a message</a></p>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dh"><div id="dbuddy"></div><h2 id="dh" style="margin-top:0">Before we start</h2><ul id="dlist"></ul><p class="muted">Pictures and words stay on this device. Nothing is sent anywhere.</p><div class="ex"><button class="btn big" id="dgo">Continue</button><button class="btn ghost big" id="dno">Not now</button><button class="btn ghost" id="dsay">🔊 Listen</button></div><p class="muted" id="dvn" hidden>This device has no voice for the chosen language. The words above say the same.</p></dialog>
+<div id="dock" hidden data-st="idle" data-m="R"><div id="bub" class="bub" role="status" hidden></div><div class="dbody"><button class="dbtn" id="dbtn" aria-label="ScamSentry Buddy. Tap for a tip."><span class="dfloat"><span class="dhead" id="dhead"><img id="dimg" alt="" decoding="async"></span></span></button><button class="dctl" id="dmin" aria-label="Hide Buddy" title="Hide Buddy">&#8211;</button></div></div>
+<button class="dchip" id="dchip" hidden aria-label="Show Buddy"><img id="dchipimg" alt="" decoding="async"></button>
+<script>
+const RULES=[
+[/\botp\b|one.?time password/i,30,"Asks for an OTP","Credential request"],
+[/\bupi\s*pin\b|\bcvv\b|\bpassword\b|\bpin\b/i,30,"Asks for a PIN or password","Credential request"],
+[/\bkyc\b/i,22,"Mentions a KYC update","Bank / KYC scam"],
+[/(block|suspend|deactivat|freez)\w*/i,20,"Threatens to block or suspend an account","Bank / KYC scam"],
+[/urgent|immediately|within \d+ ?(hour|hr|minute)|last warning|today only/i,15,"Pressure to act quickly","Pressure tactic"],
+[/bit\.ly|tinyurl|t\.co\/|goo\.gl|cutt\.ly|rb\.gy/i,18,"Uses a shortened link","Suspicious link"],
+[/https?:\/\/\d{1,3}(\.\d{1,3}){3}/i,25,"Link uses an IP address","Suspicious link"],
+[/\b(lottery|prize|you (have )?won|reward|cashback)\b/i,22,"Unrealistic reward or prize","Prize scam"],
+[/registration fee|processing fee|security deposit|advance (payment|fee)/i,28,"Asks for a fee before a job or reward","Job / advance-fee scam"],
+[/telegram|work from home|earn \S+ ?(daily|per day)|task/i,14,"Work-from-home or task-style offer","Job / investment scam"],
+[/guaranteed (return|profit)|double your money|\d+% (daily|weekly)/i,28,"Guaranteed investment returns","Investment scam"],
+[/digital arrest|cbi|narcotics|customs|police|arrest warrant/i,28,"Mentions arrest or an officer","Impersonation / digital arrest"],
+[/anydesk|teamviewer|quicksupport|\.apk\b|install (this )?app/i,26,"Asks you to install an app or enable remote access","Malicious app"],
+[/whatsapp me|move to telegram|do not tell|keep (this )?secret/i,16,"Tries to move you to another channel or keep secrecy","Isolation tactic"]];
+const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function analyse(t){let score=0,hits=[],cats={};for(const[r,w,why,cat]of RULES){const m=t.match(r);if(m){score+=w;hits.push({why,phrase:m[0]});cats[cat]=(cats[cat]||0)+w}}
+score=Math.min(100,score);const level=score>=70?"Critical":score>=45?"High":score>=20?"Medium":"Low";
+const cat=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];return{score,level,hits,category:cat?cat[0]:"None detected"}}
+function show(a){const o=$("out");o.hidden=false;o.className="card lv-"+a.level;
+const act=a.level==="Low"?"No strong warning signs matched, but this is not a safety guarantee. If money, credentials or identity are involved, verify via the organisation's official app, website or number."
+:"Do not click links, reply, pay or share any code. Contact the organisation through its official app, website or the number on your card or statement.";
+o.innerHTML=buddyHTML(a.level)+`<span class="badge ${a.level}">${a.level==="Critical"?"Critical":a.level+" risk"}</span> <b>Score ${a.score}/100</b>
+<p class="mean">${MEAN[a.level]}</p><div class="meter"><i style="width:${a.score}%"></i></div>
+<p class="muted">The score counts matched warning patterns. It is an indicator, not proof that a message is fraudulent.</p>
+<p><b>Possible category:</b> ${esc(a.category)}</p>
+${a.hits.length?"<b>Warning signs (suspicious, unverified)</b><ul>"+a.hits.map(h=>`<li><b>“${esc(h.phrase)}”</b> – ${esc(h.why)}<span class="plain">${esc(PLAIN[h.why]||"")}</span></li>`).join("")+"</ul>":"<p>No suspicious indicators detected by these rules.</p>"}
+${steps(a.level)}
+<p><b>Never share:</b> OTPs, UPI or card PINs, passwords, remote access to your phone.</p>
+<div class="ex"><button class="btn" id="hear">🔊 Listen</button><button class="btn ghost" id="rep">↻ Repeat</button><button class="btn ghost" id="cp">Copy summary</button></div><p class="muted" id="vn" hidden>This device has no voice for the chosen language, so nothing can be read aloud. Everything is also written above.</p><p class="muted">Checked with fixed rules on your device. This is not a trained AI model and cannot be sure.</p>`;
+bindBuddy(a.level);buddyReact(a.level);$("cp").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(`ScamSentry: ${a.level} risk (${a.score}/100), ${a.category}. Not proof of fraud; verify via official channels.`).catch(()=>{})}
+const LINES={en:{danger:"No! Please don't click. This may be a scam. Let's stay safe.",caution:"Wait! Something doesn't look right. Let me check this for you.",ok:"Looks okay so far! But always be careful."},
+hi:{danger:"नहीं! कृपया क्लिक न करें। यह धोखा हो सकता है। आइए सुरक्षित रहें।",caution:"रुकिए! कुछ ठीक नहीं लग रहा। मुझे इसे आपके लिए जाँचने दीजिए।",ok:"अभी तक ठीक लग रहा है! लेकिन हमेशा सावधान रहें।"},
+te:{danger:"వద్దు! దయచేసి క్లిక్ చేయకండి. ఇది మోసం కావచ్చు. జాగ్రత్తగా ఉందాం.",caution:"ఆగండి! ఏదో సరిగ్గా లేనట్టు ఉంది. నేను మీ కోసం చూస్తాను.",ok:"ఇప్పటివరకు బాగానే ఉంది! కానీ ఎప్పుడూ జాగ్రత్తగా ఉండండి."},
+ta:{danger:"வேண்டாம்! தயவுசெய்து கிளிக் செய்யாதீர்கள். இது மோசடியாக இருக்கலாம். பாதுகாப்பாக இருப்போம்.",caution:"நில்லுங்கள்! ஏதோ சரியில்லை. நான் உங்களுக்காகப் பார்க்கிறேன்.",ok:"இதுவரை சரியாகத் தெரிகிறது! ஆனாலும் எப்போதும் கவனமாக இருங்கள்."},
+mr:{danger:"नाही! कृपया क्लिक करू नका. हा फसवणुकीचा प्रकार असू शकतो. सुरक्षित राहूया.",caution:"थांबा! काहीतरी बरोबर वाटत नाही. मला हे तपासू द्या.",ok:"आतापर्यंत ठीक दिसत आहे! पण नेहमी सावध रहा."}};
+const LNAME={en:"English",te:"తెలుగు",hi:"हिन्दी",ta:"தமிழ்",mr:"मराठी"},LTAG={en:"en-IN",hi:"hi-IN",te:"te-IN",ta:"ta-IN",mr:"mr-IN"},COL={danger:"#d6382b",caution:"#e0a526",ok:"#12a39c"};
+let S={who:"girl",on:true,sound:true,lang:"en",dock:true,move:true,min:false};try{Object.assign(S,JSON.parse(localStorage.getItem("ss_buddy")||"{}"))}catch(e){}
+function saveS(){try{localStorage.setItem("ss_buddy",JSON.stringify(S))}catch(e){}}
+const SAY={en:{low:"No known warning signs were found, but this is not a guarantee. If it asks for money or codes, check with the official app or number.",risk:"Do not click any link, reply, or pay. Contact the company using its official app or the number on your card.",never:"Never share your OTP, PIN or password with anyone."},
+hi:{low:"कोई जाना-पहचाना खतरा नहीं मिला, लेकिन यह सुरक्षा की गारंटी नहीं है। पैसे या कोड माँगे जाएँ तो आधिकारिक ऐप या नंबर से जाँच करें।",risk:"कोई लिंक न खोलें, जवाब न दें और पैसे न भेजें। कंपनी के आधिकारिक ऐप या अपने कार्ड पर लिखे नंबर पर संपर्क करें।",never:"अपना ओटीपी, पिन या पासवर्ड किसी को न बताएँ।"},
+te:{low:"తెలిసిన ప్రమాద సంకేతాలు కనబడలేదు, కానీ ఇది గ్యారంటీ కాదు. డబ్బు లేదా కోడ్ అడిగితే అధికారిక యాప్ లేదా నంబర్‌తో సరిచూసుకోండి.",risk:"లింక్ తెరవకండి, జవాబు ఇవ్వకండి, డబ్బు పంపకండి. కంపెనీ అధికారిక యాప్ లేదా మీ కార్డుపై ఉన్న నంబర్‌కు సంప్రదించండి.",never:"మీ ఓటీపీ, పిన్ లేదా పాస్‌వర్డ్ ఎవరికీ చెప్పకండి."},
+ta:{low:"அறிந்த ஆபத்து அறிகுறிகள் எதுவும் இல்லை, ஆனால் இது உத்தரவாதம் அல்ல. பணம் அல்லது குறியீடு கேட்டால் அதிகாரப்பூர்வ செயலி அல்லது எண்ணில் சரிபார்க்கவும்.",risk:"இணைப்பைத் திறக்காதீர்கள், பதில் அளிக்காதீர்கள், பணம் அனுப்பாதீர்கள். நிறுவனத்தின் அதிகாரப்பூர்வ செயலி அல்லது உங்கள் கார்டில் உள்ள எண்ணில் தொடர்பு கொள்ளுங்கள்.",never:"உங்கள் ஓடிபி, பின் அல்லது கடவுச்சொல்லை யாரிடமும் சொல்லாதீர்கள்."},
+mr:{low:"ओळखीची धोक्याची चिन्हे आढळली नाहीत, पण ही खात्री नाही. पैसे किंवा कोड मागितल्यास अधिकृत अॅप किंवा नंबरवर तपासा.",risk:"लिंक उघडू नका, उत्तर देऊ नका, पैसे पाठवू नका. कंपनीच्या अधिकृत अॅपवर किंवा तुमच्या कार्डवरील नंबरवर संपर्क करा.",never:"तुमचा ओटीपी, पिन किंवा पासवर्ड कोणालाही सांगू नका."}};
+const MEAN={Low:"I did not find known warning signs. That does not mean it is safe.",Medium:"Some things look odd. Please check before you act.",High:"This has strong scam signs. Please do not act on it.",Critical:"Many strong scam signs. Please do not click, pay or share anything."};
+const PLAIN={"Asks for an OTP":"An OTP is a secret code that protects your money. Real banks never ask you to tell it to anyone.","Asks for a PIN or password":"Your PIN and password are only for you. No bank, police or company needs them.","Mentions a KYC update":"Scammers say your KYC is pending to make you click. Check in your bank's own app instead.","Threatens to block or suspend an account":"Scammers scare you with 'account will be blocked' so you hurry without thinking.","Pressure to act quickly":"Rushing you is a trick. A real company gives you time to check.","Uses a shortened link":"A short link hides where it goes. Do not open it.","Link uses an IP address":"Real companies use names, not number addresses. This link is not normal.","Unrealistic reward or prize":"You cannot win a prize you never entered. Free rewards are bait.","Asks for a fee before a job or reward":"Real jobs do not ask you to pay first. Paying first is a common trap.","Work-from-home or task-style offer":"Easy daily money for simple tasks is a common scam. Check the company on its official website.","Guaranteed investment returns":"No honest investment can promise a guaranteed profit. That promise is a warning sign.","Mentions arrest or an officer":"Police do not arrest people over phone or chat, or take money to settle a case. It may be someone pretending.","Asks you to install an app or enable remote access":"An unknown app can let a stranger see or control your phone. Do not install it.","Tries to move you to another channel or keep secrecy":"Scammers ask for secrecy so family cannot warn you. Talk to someone you trust."};
+function steps(l){const s=l==="Low"?["Take your time. If it asks for money or codes, check first.","Use the company's official app, website or number, not the ones in the message.","Still unsure? Ask someone you trust."]:["Do not click any link or open any file.","Do not reply, pay, or share any OTP, PIN or password.","Check using the official app or the number on your card, not the message.","Tell a family member or friend. If you already lost money, open <a href=\"#emergency\">Emergency help</a>."];return "<b>What to do now</b><ol>"+s.map(x=>"<li>"+x+"</li>").join("")+"</ol>"}
+const EX=[["Bank KYC SMS","Dear customer, your bank account will be blocked today. Complete KYC urgently at bit.ly/kyc-update and share the OTP."],["Job offer","Work from home! Earn 5000 daily with Telegram tasks. Pay a registration fee of 500 to start immediately."],["Lottery","Congratulations! You have won a prize of 25 lakh. Pay a processing fee to claim your reward."],["Normal message","Hi, are we still meeting for lunch tomorrow at 1pm?"]];
+function stOf(l){return l==="Low"?"ok":l==="Medium"?"caution":"danger"}
+const IMG={"boy-concerned": "assets/buddy/boy-concerned.webp", "boy-happy": "assets/buddy/boy-happy.webp", "boy-stop": "assets/buddy/boy-stop.webp", "boy-thinking": "assets/buddy/boy-thinking.webp", "boy-welcoming": "assets/buddy/boy-welcoming.webp", "girl-concerned": "assets/buddy/girl-concerned.webp", "girl-happy": "assets/buddy/girl-happy.webp", "girl-stop": "assets/buddy/girl-stop.webp", "girl-thinking": "assets/buddy/girl-thinking.webp", "girl-welcoming": "assets/buddy/girl-welcoming.webp"};
+const POSEBY={Low:"happy",Medium:"thinking",High:"concerned",Critical:"stop"};
+function buddyPic(who,level,pose){const p=pose||POSEBY[level]||"welcoming",k=who+"-"+p;return IMG[k]?`<img class="bsvg bimg" src="${IMG[k]}" alt="ScamSentry Buddy, ${p}" decoding="async" onerror="this.style.display='none'">`:""}
+function buddyHTML(l){if(!S.on)return"";const st=stOf(l);return `<div class="buddy ${st}">${inlineBuddy()?buddyPic(S.who,l):""}<div><p class="bubble">${LINES[S.lang][st]}</p></div></div>`}
+function speak(t){if(!("speechSynthesis" in window))return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LTAG[S.lang];u.rate=.85;const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang.replace("_","-").toLowerCase().startsWith(S.lang));if(v)u.voice=v;else if(vs.length)return false;speechSynthesis.speak(u);return true}
+function spoken(l){const T=SAY[S.lang];return LINES[S.lang][stOf(l)]+" "+(l==="Low"?T.low:T.risk)+" "+T.never}
+function bindBuddy(l){const t=spoken(l),say=()=>{$("vn").hidden=speak(t)};$("hear").onclick=say;$("rep").onclick=say;if(S.sound)say()}
+function renderSet(){const b=$("bset");b.innerHTML=`<label><input type="checkbox" id="s-on" ${S.on?"checked":""}> Show Buddy</label><div role="radiogroup" aria-label="Character"><label><input type="radio" name="who" value="girl" ${S.who==="girl"?"checked":""}> Girl</label><label><input type="radio" name="who" value="boy" ${S.who==="boy"?"checked":""}> Boy</label></div><label><input type="checkbox" id="s-dock" ${S.dock!==false?"checked":""}> Show floating Buddy</label><label><input type="checkbox" id="s-move" ${S.move!==false?"checked":""}> Buddy floats and follows my cursor</label><label><input type="checkbox" id="s-snd" ${S.sound?"checked":""}> Speak results aloud</label><label for="s-lang">Language</label><select id="s-lang">${Object.keys(LNAME).map(k=>`<option value="${k}" ${S.lang===k?"selected":""}>${LNAME[k]}</option>`).join("")}</select><div>${buddyPic(S.who,"ok","welcoming")}</div>`;
+$("hb").innerHTML=S.on?buddyPic(S.who,"ok","welcoming"):"";$("s-on").onchange=e=>{S.on=e.target.checked;saveS()};$("s-dock").onchange=e=>{S.dock=e.target.checked;saveS();dockApply()};$("s-move").onchange=e=>{S.move=e.target.checked;saveS();dockApply()};$("s-snd").onchange=e=>{S.sound=e.target.checked;saveS()};$("s-lang").onchange=e=>{S.lang=e.target.value;saveS()};b.querySelectorAll("[name=who]").forEach(r=>r.onchange=e=>{S.who=e.target.value;saveS();renderSet();dockApply()})}
+function load(){try{return JSON.parse(localStorage.getItem("ss_hist")||"[]")}catch(e){return[]}}
+function save(h){try{localStorage.setItem("ss_hist",JSON.stringify(h))}catch(e){}}
+function renderHist(){const h=load();$("hist").innerHTML=h.length?`<p class="muted">${h.length} scan${h.length>1?"s":""} in this browser</p>`+h.slice(0,8).map(x=>`<div class="row"><span>${esc(x.snip)}</span><span class="badge ${x.level}">${x.level}</span></div>`).join(""):"<p class='muted'>No scans yet. Your checks will appear here.</p>"}
+$("go").onclick=()=>{const t=$("inp").value.trim();if(!t){$("inp").focus();return}
+const a=analyse(t);show(a);const h=load();h.unshift({snip:($("kind").value+": "+t).slice(0,60),level:a.level,at:Date.now()});save(h.slice(0,50));renderHist()};
+$("clr").onclick=()=>{$("inp").value="";$("out").hidden=true;setPose("welcoming")};
+$("del").onclick=()=>{save([]);renderHist()};
+const BUILD="project";
+const PRIV={en:["You choose what to share.","I will check only the message you send me.","I will not secretly read your messages.","You can say no to optional permissions."],
+hi:["आप तय करते हैं कि क्या साझा करना है।","सिर्फ़ वही संदेश जाँचा जाएगा जो आप भेजेंगे।","आपके संदेश चुपके से नहीं पढ़े जाएँगे।","आप वैकल्पिक अनुमतियों को मना कर सकते हैं।"],
+te:["ఏది షేర్ చేయాలో మీరే నిర్ణయిస్తారు.","మీరు పంపిన సందేశాన్ని మాత్రమే నేను పరిశీలిస్తాను.","మీ సందేశాలను రహస్యంగా చదవను.","ఐచ్ఛిక అనుమతులకు మీరు వద్దు అని చెప్పవచ్చు."],
+ta:["எதைப் பகிர வேண்டும் என்பதை நீங்களே தீர்மானிக்கிறீர்கள்.","நீங்கள் அனுப்பும் செய்தியை மட்டுமே நான் சரிபார்ப்பேன்.","உங்கள் செய்திகளை ரகசியமாகப் படிக்க மாட்டேன்.","விருப்ப அனுமதிகளுக்கு நீங்கள் வேண்டாம் என்று சொல்லலாம்."],
+mr:["काय शेअर करायचे ते तुम्ही ठरवता.","तुम्ही पाठवलेला संदेशच तपासला जाईल.","तुमचे संदेश चोरून वाचले जाणार नाहीत.","ऐच्छिक परवानग्यांना तुम्ही नाही म्हणू शकता."]};
+let pic=null,picURL=null;
+function consentOK(){try{return !!localStorage.getItem("ss_consent")}catch(e){return false}}
+function buddyIn(el,f){el.innerHTML=(S.on&&(f||inlineBuddy()))?buddyPic(S.who,"","welcoming"):""}
+function askConsent(then){if(consentOK())return then();const d=$("dlg");buddyIn($("dbuddy"),1);$("dlist").innerHTML=PRIV[S.lang].map(x=>`<li>${x}</li>`).join("");$("dvn").hidden=true;
+$("dgo").onclick=()=>{try{localStorage.setItem("ss_consent",String(Date.now()))}catch(e){}d.close();then()};$("dno").onclick=()=>d.close();$("dsay").onclick=()=>{$("dvn").hidden=speak(PRIV[S.lang].join(" "))};d.showModal();$("dgo").focus()}
+function setPic(f){clearPic();pic=f;picURL=URL.createObjectURL(f);$("pv").src=picURL;$("picbox").hidden=false;$("ocrmsg").textContent="";$("rcv").hidden=false}
+function clearPic(){if(picURL)URL.revokeObjectURL(picURL);pic=null;picURL=null;$("pv").removeAttribute("src");$("picbox").hidden=true}
+function resetRcv(){clearPic();$("rtext").value="";$("rnote").hidden=true;$("rcv").hidden=true}
+function loadScript(s){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=s;e.onload=ok;e.onerror=()=>no(new Error("missing"));document.head.appendChild(e)})}
+async function runOCR(){const m=$("ocrmsg");
+if(BUILD!=="project"){m.textContent="Reading words from a picture is not available in this online preview. Please type or paste the words from the picture below.";return}
+if(location.protocol==="file:"){m.textContent="Reading words needs the small local server (see README, picture reading). For now, please type the words from the picture below.";return}
+try{m.textContent="Starting…";if(!window.Tesseract)await loadScript("vendor/tesseract/tesseract.min.js");
+const L={en:"eng",hi:"hin",te:"tel",ta:"tam",mr:"mar"}[S.lang],langs=L==="eng"?"eng":"eng+"+L;
+const w=await Tesseract.createWorker(langs,1,{workerPath:"vendor/tesseract/worker.min.js",corePath:"vendor/tesseract/",langPath:"vendor/tesseract/lang/",workerBlobURL:false,logger:x=>{if(x.progress!=null)m.textContent="Reading… "+Math.round(x.progress*100)+"%"}});
+const r=await w.recognize(pic);await w.terminate();const t=(r.data.text||"").trim();$("rtext").value=t;m.textContent=t?"Done. Please read the words and fix any mistakes before checking. The reader can make mistakes.":"I could not find words in this picture. You can type them below."}
+catch(e){m.textContent="Picture reading is not set up in this copy, so nothing was read. Please type or paste the words below. (README explains how to add it.)"}}
+async function loadShared(){if(BUILD!=="project"||!("caches" in window))return;try{const c=await caches.open("ss-share"),kt=new URL("shared-text",document.baseURI),ki=new URL("shared-image",document.baseURI),t=await c.match(kt),i=await c.match(ki);if(!t&&!i)return;
+const txt=t?(await t.json()).text||"":"",blob=i?await i.blob():null;await c.delete(kt);await c.delete(ki);
+askConsent(()=>{$("rcv").hidden=false;$("rnote").hidden=false;$("rtext").value=txt;if(blob)setPic(new File([blob],"shared",{type:blob.type||"image/png"}))})}catch(e){}}
+function appStatus(){if(BUILD!=="project")return "Not available in this online preview. Android sharing needs ScamSentry to be installed as a web app from an HTTPS address, or built as a native Android app.";
+if(!location.protocol.startsWith("http"))return "Not active. Android sharing needs the app opened from a web address (HTTPS online, or localhost on a computer) and then installed.";
+if(matchMedia("(display-mode: standalone)").matches)return "Installed. ScamSentry may now appear in Android's Share menu when you select text or a picture. This has not been tested on a real phone.";
+return "Ready to install, not yet installed. In your browser menu choose Install app or Add to Home screen. After that, ScamSentry may appear in Android's Share menu. This has not been tested on a real phone."}
+function shareBuddy(){if(dockOn())$("sbuddy").innerHTML="";else buddyIn($("sbuddy"));$("sbuddy").innerHTML+=`<p class="bubble">${PRIV[S.lang][0]} ${PRIV[S.lang][1]}</p>`}
+function initShare(){shareBuddy();
+$("opt-paste").onclick=()=>{location.hash="#dashboard";route();setTimeout(()=>$("inp").focus(),50)};
+$("opt-pic").onclick=()=>askConsent(()=>$("file").click());
+$("file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!f.type.startsWith("image/")||f.size>15e6){$("rcv").hidden=false;$("ocrmsg").textContent="Please choose a picture (JPG or PNG) under 15 MB.";return}setPic(f)};
+$("opt-app").onclick=()=>{$("appstat").textContent=appStatus();$("appinfo").hidden=false};$("appclose").onclick=()=>$("appinfo").hidden=true;
+$("ocr").onclick=runOCR;$("rmpic").onclick=clearPic;$("notnow").onclick=resetRcv;
+$("chk").onclick=()=>{const t=$("rtext").value.trim();if(!t){$("rtext").focus();return}$("kind").value="Shared message";$("inp").value=t;resetRcv();location.hash="#dashboard";route();$("go").click()};
+$("plisten").onclick=()=>speak(PRIV[S.lang].join(" "));$("preview").onclick=()=>{const d=$("dlg");buddyIn($("dbuddy"),1);$("dlist").innerHTML=PRIV[S.lang].map(x=>`<li>${x}</li>`).join("");$("dgo").onclick=()=>d.close();$("dno").onclick=()=>d.close();$("dsay").onclick=()=>{$("dvn").hidden=speak(PRIV[S.lang].join(" "))};d.showModal()};
+$("wipe").onclick=async()=>{clearPic();$("rtext").value="";save([]);renderHist();try{localStorage.removeItem("ss_consent")}catch(e){}try{if("caches" in window)await caches.delete("ss-share")}catch(e){}$("wmsg").textContent="Done. History, any picture and your privacy choice were deleted from this device."};
+if(BUILD==="project"&&location.protocol.startsWith("http")&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+addEventListener("hashchange",()=>{if(location.hash==="#share-received")loadShared()});if(location.hash==="#share-received")loadShared()}
+
+const mqR=matchMedia("(prefers-reduced-motion: reduce)"),mqM=matchMedia("(max-width: 820px)"),mqH=matchMedia("(hover: hover) and (pointer: fine)");
+const dock=$("dock"),dimg=$("dimg"),chip=$("dchip"),cimg=$("dchipimg"),bub=$("bub"),dhead=$("dhead");
+const D={x:0,y:0,h:100,ox:0,oy:0,mx:-1,my:-1,anchor:"R",lvl:0,auto:false,peek:false,scr:false,raf:0,rects:[],route:"home",pose:"welcoming",near:false,tips:0,ready:false};
+function calm(){return S.move===false||mqR.matches}
+function dockOn(){return S.dock!==false&&!S.min}
+function inlineBuddy(){return !(dockOn()&&!mqM.matches)}
+function sizes(){return mqM.matches?{big:150,n:92,s:62}:{big:210,n:128,s:84}}
+function reserve(){return mqM.matches?$("mainnav").offsetHeight:0}
+function rc(a,l){const z=sizes(),h=l?z.s:z.n,w=h*.64,x=a==="R"?innerWidth-w-14:14,y=innerHeight-reserve()-h-14;return{left:x,top:y,right:x+w,bottom:y+h,h}}
+function crc(a){const x=a==="R"?innerWidth-66:12,y=innerHeight-reserve()-66;return{left:x,top:y,right:x+54,bottom:y+54}}
+function refreshRects(){D.rects=[];document.querySelectorAll("a[href],button,input,textarea,select,summary").forEach(el=>{if(dock.contains(el)||chip.contains(el))return;const r=el.getBoundingClientRect();if(r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&getComputedStyle(el).visibility!=="hidden")D.rects.push(r)})}
+function hit(r,p){p=p==null?8:p;return D.rects.some(q=>r.left<q.right+p&&r.right>q.left-p&&r.top<q.bottom+p&&r.bottom>q.top-p)}
+function hdr(){return document.querySelector("header").getBoundingClientRect()}
+function slotMode(){if(D.route!=="home"||S.min||S.dock===false)return null;const s=$("hslot").getBoundingClientRect();if(s.width<=0)return null;const z=sizes().big,w=z*.64,cx=s.left+s.width/2,cy=s.top+s.height/2+16,r={left:cx-w/2,right:cx+w/2,top:cy-z/2,bottom:cy+z/2};if(r.top<hdr().bottom+6||r.bottom>innerHeight-reserve()-6)return null;if(!D.scr&&hit(r,4))return null;return s}
+function hdrSpot(sz){const b=hdr(),h=sz||Math.min(64,b.height-12),w=sz?sz:h*.64;return{x:innerWidth-w-16,y:b.top+(b.height-h)/2,h}}
+function pickAnchor(){refreshRects();D.auto=false;for(const l of[0,1])for(const a of["R","L"])if(!hit(rc(a,l))){D.anchor=a;D.lvl=l;return}D.auto=true;D.anchor="R";D.lvl=1}
+function chipSpot(){if(mqM.matches){const b=hdr();return{left:innerWidth-70,top:b.top+(b.height-54)/2}}for(const a of["R","L"]){const r=crc(a);if(!hit(r))return r}return crc("R")}
+function renderDock(){const on=S.dock!==false,sl=slotMode(),chipOn=on&&(S.min||(D.auto&&!sl&&!D.peek));dock.hidden=!(on&&!chipOn);chip.hidden=!chipOn;
+if(chipOn){const o=chipSpot();chip.style.left=o.left+"px";chip.style.top=o.top+"px"}dock.dataset.m=sl?"S":(mqM.matches?"H":D.anchor)}
+function baseT(){const s=slotMode();if(s){const h=sizes().big,w=h*.64;return{x:s.left+s.width/2-w/2,y:s.top+s.height/2-h/2+16,h}}if(mqM.matches)return hdrSpot();const r=rc(D.anchor,D.lvl);return{x:r.left,y:r.top,h:r.h}}
+function kick(){if(!D.raf)D.raf=requestAnimationFrame(tick)}
+function tick(){D.raf=0;if(!D.ready||dock.hidden)return;const b=baseT(),c=calm(),k=c?1:.22;D.x+=(b.x-D.x)*k;D.y+=(b.y-D.y)*k;D.h+=(b.h-D.h)*k;
+let ox=0,oy=0,rot=0,lx=0,ly=0;const w=D.h*.64;
+if(!c&&!D.scr&&D.mx>=0){const dx=D.mx-(D.x+w/2),dy=D.my-(D.y+D.h*.4),d=Math.hypot(dx,dy);if(d<460){const m=Math.min(34,d*.12);ox=dx/(d||1)*m;oy=dy/(d||1)*m*.7;rot=Math.max(-7,Math.min(7,dx/40));lx=Math.max(-5,Math.min(5,dx/60));ly=Math.max(-3,Math.min(3,dy/80))}
+if((ox||oy)&&hit({left:D.x+ox,top:D.y+oy,right:D.x+ox+w,bottom:D.y+oy+D.h},6)){ox=0;oy=0}}
+const f=c?1:.14;D.ox+=(ox-D.ox)*f;D.oy+=(oy-D.oy)*f;
+dock.style.width=w+"px";dock.style.height=D.h+"px";dock.style.transform=`translate3d(${D.x+D.ox}px,${D.y+D.oy}px,0)`;
+dhead.style.setProperty("--rot",rot.toFixed(1)+"deg");dhead.style.setProperty("--lx",lx.toFixed(1)+"px");dhead.style.setProperty("--ly",ly.toFixed(1)+"px");
+if(Math.abs(b.x-D.x)>.4||Math.abs(b.y-D.y)>.4||Math.abs(b.h-D.h)>.4||Math.abs(ox-D.ox)>.4||Math.abs(oy-D.oy)>.4||D.scr)kick()}
+function settle(){if(!D.ready)return;refreshRects();if(slotMode()||mqM.matches)D.auto=false;else pickAnchor();renderDock();kick()}
+function hop(){dock.classList.remove("hop");void dock.offsetWidth;dock.classList.add("hop");setTimeout(()=>dock.classList.remove("hop"),650)}
+function say(t,ms,auto){if(dock.hidden||(auto&&mqM.matches))return;bub.textContent=t;bub.hidden=false;clearTimeout(D.bt);D.bt=setTimeout(()=>bub.hidden=true,ms||7000);D.lastB=Date.now()}
+function nextTip(){const a=S.lang==="en"?["Paste a message and I will check it with you.","Never share your OTP, PIN or password with anyone.","If you are unsure, ask someone you trust.","I only check what you choose to send me."]:PRIV[S.lang];return a[D.tips++%a.length]}
+const STOF={happy:"ok",thinking:"caution",concerned:"danger",stop:"danger",welcoming:"idle"};
+function setPose(p){D.pose=p;const k=S.who+"-"+p;if(IMG[k]){dimg.src=IMG[k];cimg.src=IMG[k]}dock.dataset.st=STOF[p]||"idle";$("dbtn").setAttribute("aria-label","ScamSentry Buddy, "+p+". Tap for a tip.")}
+function buddyReact(l){setPose(POSEBY[l]);hop();say(LINES[S.lang][stOf(l)],9000,true)}
+function dockApply(){document.documentElement.classList.toggle("calm",calm());setPose(D.pose);D.ox=D.oy=0;renderDock();settle()}
+function dockRoute(v){D.route=v;kindSync();if(v!=="dashboard")setPose("welcoming");const el=$("v-"+v);el.classList.remove("vin");void el.offsetWidth;el.classList.add("vin");settle()}
+const _rh=renderHist;renderHist=function(){_rh();$("hcount").textContent=load().length?load().length+" saved on this device":"Nothing saved yet."};
+function initDock(){document.documentElement.classList.toggle("calm",calm());mqR.addEventListener&&mqR.addEventListener("change",dockApply);setPose("welcoming");refreshRects();if(!slotMode())pickAnchor();const b=baseT();D.x=b.x;D.y=b.y;D.h=b.h;D.ready=true;renderDock();kick();renderHist();
+addEventListener("scroll",()=>{D.scr=true;dock.classList.add("scr");kick();clearTimeout(D.tm);D.tm=setTimeout(()=>{D.scr=false;dock.classList.remove("scr");settle()},180)},{passive:true});
+addEventListener("resize",()=>{clearTimeout(D.rt);D.rt=setTimeout(settle,150)});
+addEventListener("mousemove",e=>{if(!mqH.matches||calm()||D.scr||dock.hidden)return;D.mx=e.clientX;D.my=e.clientY;const w=D.h*.64,d=Math.hypot(e.clientX-(D.x+w/2),e.clientY-(D.y+D.h*.4));if(d<150&&!D.near){D.near=true;hop();if(!D.lastB||Date.now()-D.lastB>20000)say(nextTip(),6000)}else if(d>240)D.near=false;kick()},{passive:true});
+document.documentElement.addEventListener("mouseleave",()=>{D.mx=-1;D.near=false;kick()});addEventListener("blur",()=>{D.mx=-1;kick()});
+new MutationObserver(()=>{clearTimeout(D.mo);D.mo=setTimeout(settle,250)}).observe($("main"),{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+document.addEventListener("click",e=>{if(mqM.matches&&!dock.contains(e.target))bub.hidden=true});
+$("dbtn").onclick=()=>{hop();const t=nextTip();say(t,8000);if(S.sound)speak(t)};
+$("dmin").onclick=()=>{S.min=true;saveS();bub.hidden=true;dockApply()};
+chip.onclick=()=>{if(S.min){S.min=false;saveS();dockApply();hop()}else{D.peek=true;renderDock();kick();hop();const t=nextTip();say(t,6000);setTimeout(()=>{D.peek=false;settle()},6500)}};
+$("start").onclick=e=>{e.preventDefault();location.hash="#dashboard";route();setTimeout(()=>$("inp").focus(),80)};
+$("t-check").onclick=e=>{e.preventDefault();$("chkcard").scrollIntoView({behavior:"smooth",block:"center"});$("inp").focus({preventScroll:true})};
+$("t-hist").onclick=e=>{e.preventDefault();$("hist-h").scrollIntoView({behavior:"smooth",block:"start"})};
+setTimeout(()=>{if(D.route==="home"&&!dock.hidden)say(PRIV[S.lang][0]+" "+PRIV[S.lang][1],8000,true)},1500)}
+const KI={"SMS":"💬","WhatsApp":"📱","Email":"✉️","Job offer":"💼","Shared message":"📩","Other":"❓"};
+function renderKinds(){$("kinds").innerHTML=[...$("kind").options].map(o=>`<button type="button" class="kind" role="radio" aria-checked="false" data-v="${o.value}"><span aria-hidden="true">${KI[o.value]||"💬"}</span>${o.value}</button>`).join("");$("kinds").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("kind").value=b.dataset.v;kindSync()});kindSync()}
+function kindSync(){const v=$("kind").value;$("kinds").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.v===v)))}
+function route(){let k=location.hash.slice(1);if(k==="share-received")k="share";const v=["home","dashboard","share","learn","emergency"].includes(k)?k:"home";for(const x of["home","dashboard","share","learn","emergency"]){$("v-"+x).hidden=x!==v;$("n-"+x).classList.toggle("on",x===v)}if(v==="share")shareBuddy();dockRoute(v)}
+addEventListener("hashchange",route);route();renderHist();renderSet();initShare();initDock();renderKinds();$("qgo").onclick=()=>{const t=$("qin").value.trim();if(!t){$("qin").focus();return}$("inp").value=t;$("qin").value="";location.hash="#dashboard";route();$("go").click()};$("exs").innerHTML=EX.map((x,i)=>`<button class="btn ghost" data-i="${i}">${x[0]}</button>`).join("");$("exs").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("inp").value=EX[b.dataset.i][1]});$("hb").innerHTML=S.on?buddyPic(S.who,"ok","welcoming"):"";
+</script>
+</body>
+</html>
